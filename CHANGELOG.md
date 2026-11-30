@@ -12,6 +12,8 @@
 
 ### Fixed
 
+- Ignore implicit Gradle grouping projects when identifying libraries for `checkModuleStructureNesting`.
+
 ### Security
 
 ### Other Notes & Contributions

@@ -188,5 +188,8 @@ class ModuleStructureNestingCheckTaskTest {
       .tasks
       .register("checkModuleStructureNesting", ModuleStructureNestingCheckTask::class.java)
       .get()
-      .apply { this.projectPaths.set(projectPaths.toSet()) }
+      .apply {
+        this.projectPaths.set(projectPaths.toSet())
+        modulePaths.set(this.projectPaths)
+      }
 }
