@@ -13,7 +13,7 @@ public open class BaseAndroidPlugin : Plugin<Project> {
   private fun Project.configureAndroid() {
     val android = android
 
-    android.compileSdk = libs.findVersion("android.compileSdk").get().requiredVersion.toInt()
+    android.compileSdk { configureAndroidCompileSdk(this) }
     android.defaultConfig.minSdk = libs.findVersion("android.minSdk").get().requiredVersion.toInt()
 
     when (android) {

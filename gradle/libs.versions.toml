@@ -1,10 +1,11 @@
 [versions]
 agp = "9.5.1"
 android-compileSdk = "37"
+android-compileSdkMinor = "1"
 # https://developer.android.com/jetpack/androidx/releases/compose-ui
 # https://maven.google.com/web/index.html#androidx.compose.ui:ui
-android-compose-version = "1.12.1"
-android-minSdk = "23"
+android-compose-version = "1.13.0"
+android-minSdk = "24"
 android-targetSdk = "37"
 ios-deploymentTarget = "26.0"
 # Do not upgrade, which would force the higher version for consumers.
@@ -33,7 +34,7 @@ build-config = "6.1.2"
 # https://www.jetbrains.com/help/kotlin-multiplatform-dev/compose-compatibility-and-versioning.html#kotlin-compatibility
 # https://mvnrepository.com/artifact/org.jetbrains.compose/compose-gradle-plugin
 # https://github.com/JetBrains/compose-multiplatform/releases
-compose-multiplatform = "1.12.1"
+compose-multiplatform = "1.13.0"
 coroutines = "1.11.0"
 detekt = "2.0.0-alpha.6"
 graphviz-java = "0.18.1"
