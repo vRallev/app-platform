@@ -37,7 +37,11 @@ kotlin {
   }
 
   androidLibrary {
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+      version = release(libs.versions.android.compileSdk.get().toInt()) {
+        minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+      }
+    }
     minSdk = libs.versions.android.minSdk.get().toInt()
 
     compilerOptions {
@@ -65,6 +69,7 @@ kotlin {
     val desktopMain by getting
     commonMain {
       dependencies {
+        implementation(libs.compose.foundation)
         implementation(project(":navigation:impl"))
         implementation(project(":templates:impl"))
 

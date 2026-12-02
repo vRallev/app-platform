@@ -1,6 +1,7 @@
 package software.ralf.app.platform.listdetail.gradle
 
 import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.dsl.CompileSdkSpec
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import com.android.build.api.dsl.Lint
 import com.android.build.api.dsl.Packaging
@@ -20,9 +21,6 @@ internal val Project.libs: VersionCatalog
 
 internal val Project.ci: Boolean
   get() = providers.environmentVariable("CI").isPresent
-
-internal val Project.androidCompileSdk: Int
-  get() = libs.findVersion("android-compileSdk").get().requiredVersion.toInt()
 
 internal val Project.androidMinSdk: Int
   get() = libs.findVersion("android-minSdk").get().requiredVersion.toInt()
@@ -56,6 +54,12 @@ internal val Project.safePathString: String
 
 internal val Project.versionName: String
   get() = providers.gradleProperty("VERSION_NAME").get()
+
+internal fun Project.configureAndroidCompileSdk(spec: CompileSdkSpec) {
+  val major = libs.findVersion("android-compileSdk").get().requiredVersion.toInt()
+  val minor = libs.findVersion("android-compileSdkMinor").get().requiredVersion.toInt()
+  spec.version = spec.release(major) { minorApiLevel = minor }
+}
 
 internal fun configureAndroidLint(lint: Lint) {
   lint.warningsAsErrors = true

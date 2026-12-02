@@ -1,6 +1,7 @@
 package software.ralf.app.platform.gradle.buildsrc
 
 import com.android.build.api.dsl.CommonExtension
+import com.android.build.api.dsl.CompileSdkSpec
 import com.android.build.api.dsl.KotlinMultiplatformAndroidLibraryTarget
 import com.android.build.api.variant.AndroidComponentsExtension
 import java.util.Locale
@@ -38,6 +39,12 @@ internal val Project.isRoot: Boolean
 
 internal val Project.android: CommonExtension
   get() = extensions.getByType(CommonExtension::class.java)
+
+internal fun Project.configureAndroidCompileSdk(spec: CompileSdkSpec) {
+  val major = libs.findVersion("android.compileSdk").get().requiredVersion.toInt()
+  val minor = libs.findVersion("android.compileSdkMinor").get().requiredVersion.toInt()
+  spec.version = spec.release(major) { minorApiLevel = minor }
+}
 
 internal val Project.androidComponents: AndroidComponentsExtension<*, *, *>
   get() = extensions.getByType(AndroidComponentsExtension::class.java)
