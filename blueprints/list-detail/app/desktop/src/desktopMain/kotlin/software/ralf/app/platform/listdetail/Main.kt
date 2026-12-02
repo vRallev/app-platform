@@ -62,14 +62,16 @@ fun main() {
  * process directly and therefore needs to update the operating system taskbar explicitly.
  */
 private fun setTaskbarIcon() {
+  // TODO(Kotlin 2.5): Discard the result with `val _ = runCatching { ... }`.
   runCatching {
-    if (!Taskbar.isTaskbarSupported()) return
+      if (!Taskbar.isTaskbarSupported()) return
 
-    val taskbar = Taskbar.getTaskbar()
-    if (!taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) return
+      val taskbar = Taskbar.getTaskbar()
+      if (!taskbar.isSupported(Taskbar.Feature.ICON_IMAGE)) return
 
-    val iconUrl =
-      Thread.currentThread().contextClassLoader.getResource(WINDOW_ICON_RESOURCE) ?: return
-    taskbar.iconImage = ImageIO.read(iconUrl)
-  }
+      val iconUrl =
+        Thread.currentThread().contextClassLoader.getResource(WINDOW_ICON_RESOURCE) ?: return
+      taskbar.iconImage = ImageIO.read(iconUrl)
+    }
+    .getOrDefault(Unit)
 }

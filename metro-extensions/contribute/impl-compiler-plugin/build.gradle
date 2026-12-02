@@ -57,6 +57,8 @@ dependencies {
     testImplementation project(':scope:public')
     testImplementation libs.kotlin.compiler
     testImplementation libs.kotlin.compiler.internal.test.framework
+    // Match the JUnit API used by Kotlin's internal compiler test framework.
+    testImplementation platform(libs.junit.bom)
     testImplementation libs.kotlin.test.junit5
     testImplementation libs.metro.compiler
     // Keep Gradle's bundled Kotlin libraries out of the compiler compatibility tests.

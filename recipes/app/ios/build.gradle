@@ -1,0 +1,17 @@
+plugins {
+    id 'software.ralf.app.platform.app.kmp'
+}
+
+kotlin {
+    export {
+        swift {
+            moduleName = 'RecipesApp'
+            rootPackage = 'software.ralf.app.platform.recipes.ios'
+            xcodeIntegration()
+        }
+    }
+}
+
+dependencies {
+    commonMainImplementation project(':recipes:app-framework:impl')
+}

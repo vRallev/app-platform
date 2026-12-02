@@ -25,6 +25,7 @@ public open class KmpAppPlugin : Plugin<Project> {
     when (target.path) {
       app.appFrameworkProjectPath -> target.plugins.apply(KmpAndroidPlugin::class.java)
       app.desktopAppProjectPath,
+      app.iosAppProjectPath,
       app.webAppProjectPath -> Unit
       else -> error("The KMP app plugin cannot be applied to ${target.path}.")
     }

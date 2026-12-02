@@ -5,20 +5,30 @@
 //  Created by Wang, Jessalyn on 11/23/25.
 //
 
-import SwiftUI
+import KotlinCoroutineSupport
 import RecipesApp
+import SwiftUI
 
-/// Creates the view model hierarchy for the root presenter of this recipe, `SwiftUiHomePresenter`.
 struct SwiftUiRootPresenterView: View {
-    var homePresenter: Presenter
+    let recipes: IosRecipes
+    @State private var model: HomeModel?
 
     var body: some View {
-        PresenterView(
-            presenter: homePresenter,
-            viewModelType: BaseModel.self,
-            handleViewModelError: { error in
-                fatalError("View model error occurred: \(error)")
+        ZStack {
+            if let model {
+                model.makeViewRenderer()
             }
-        )
+        }
+        .task {
+            do {
+                for try await model in recipes.homeModels().asAsyncSequence() {
+                    self.model = model
+                }
+            } catch {
+                if !Task.isCancelled {
+                    fatalError("View model error: \(error)")
+                }
+            }
+        }
     }
 }

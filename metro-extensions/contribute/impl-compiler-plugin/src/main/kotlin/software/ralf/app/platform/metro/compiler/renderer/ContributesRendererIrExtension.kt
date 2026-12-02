@@ -280,7 +280,7 @@ internal class ContributesRendererIrExtension(private val compatContext: CompatC
           continue
         }
         // Record dependencies so sealed hierarchy edits regenerate this renderer's bindings.
-        finder.findClass(requireNotNull(candidate.classId))
+        val _ = finder.findClass(requireNotNull(candidate.classId))
         if (candidate.modality == Modality.SEALED) {
           queue += candidate.sealedSubclasses.map { it.owner }
         }
