@@ -162,7 +162,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        kotlin: ['2.4.20', '2.5.0-RC2']
+        kotlin: ['2.5.0']
 
     steps:
       - uses: actions/checkout@v4
@@ -281,9 +281,17 @@ jobs:
           name: test-results-${{ github.job }}
           path: ./**/build/reports/
 
-  build-ios-sample-app:
+  build-ios-app:
+    name: build-ios-${{ matrix.app }}-app
     runs-on: macos-latest
     timeout-minutes: 25
+    strategy:
+      matrix:
+        include:
+          - app: sample
+            scheme: iosApp
+          - app: recipes
+            scheme: recipesIosApp
 
     steps:
       - uses: actions/checkout@v4
@@ -301,7 +309,7 @@ jobs:
         run: |
           /usr/bin/xcodebuild -version
           /usr/bin/xcodebuild -showsdks
-          /usr/bin/xcodebuild -project sample/app/ios/iosApp.xcodeproj -scheme iosApp -configuration Debug OBJROOT=build/ios SYMROOT=build/ios -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES -allowProvisioningDeviceRegistration -allowProvisioningUpdates
+          /usr/bin/xcodebuild -project ${{ matrix.app }}/app/ios/${{ matrix.scheme }}.xcodeproj -scheme ${{ matrix.scheme }} -configuration Debug OBJROOT=build/ios SYMROOT=build/ios -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES -allowProvisioningDeviceRegistration -allowProvisioningUpdates
 
   build-wasm-sample-app:
     runs-on: ubuntu-latest
@@ -460,11 +468,14 @@ jobs:
           name: maven-local
           path: ${{ runner.temp }}/maven-local
 
-      - name: Use published App Platform version
+      - name: Use published App Platform version and matching Metro compiler
         run: |
           version=$(sed -n 's/^VERSION_NAME=//p' "$GITHUB_WORKSPACE/gradle.properties")
           test -n "$version"
           sed -i "s/^app-platform = .*/app-platform = \"$version\"/" gradle/libs.versions.toml
+          # TODO: Remove the Metro override when both blueprints adopt the Kotlin 2.5 App Platform release and Metro 1.6.1 or newer.
+          metro=$(grep '^metro = "' "$GITHUB_WORKSPACE/gradle/libs.versions.toml")
+          sed -i "s/^metro = \".*\"$/$metro/" gradle/libs.versions.toml
 
       - name: Build Android, Desktop and Wasm and run Desktop tests
         run: >

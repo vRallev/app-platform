@@ -9,6 +9,7 @@ internal enum class App(val rootProjectPath: String) {
   val appFrameworkProjectPath: String = "$rootProjectPath:app-framework:impl"
   val androidAppProjectPath: String = "$rootProjectPath:app:android"
   val desktopAppProjectPath: String = "$rootProjectPath:app:desktop"
+  val iosAppProjectPath: String = "$rootProjectPath:app:ios"
   val webAppProjectPath: String = "$rootProjectPath:app:web"
 
   val iosFrameworkName: String = rootProjectPath.substring(1).capitalize() + "App"
@@ -19,6 +20,7 @@ internal enum class App(val rootProjectPath: String) {
     return projectPath == appFrameworkProjectPath ||
       projectPath == androidAppProjectPath ||
       projectPath == desktopAppProjectPath ||
+      projectPath == iosAppProjectPath ||
       projectPath == webAppProjectPath
   }
 

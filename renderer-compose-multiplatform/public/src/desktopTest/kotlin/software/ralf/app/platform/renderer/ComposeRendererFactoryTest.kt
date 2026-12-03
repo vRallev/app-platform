@@ -29,7 +29,9 @@ class ComposeRendererFactoryTest {
   fun `a ComposeRendererFactory throws an error for other renderer types`() = runTest {
     val factory = ComposeRendererFactory(rootScopeProvider())
 
-    assertFailure { factory.getRenderer(AndroidModel::class) }
+    assertFailure {
+        val _ = factory.getRenderer(AndroidModel::class)
+      }
       .isInstanceOf<IllegalStateException>()
       .messageContains("Expected a ComposeRenderer for model type")
   }

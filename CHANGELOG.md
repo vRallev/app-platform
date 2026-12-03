@@ -6,6 +6,11 @@
 
 ### Changed
 
+- Upgrade Kotlin to `2.5.0`.
+- Upgrade Metro to `1.6.1` for Kotlin `2.5.0` compatibility.
+- Upgrade KSP to `2.3.15`.
+- Warn when a caller discards the renderer returned by `RendererFactory`.
+- Update the SwiftUI recipe to collect typed presenter models with Kotlin Swift export.
 - **Breaking change:** Raise the minimum Android API level for App Platform from `23` to `24`.
 - Upgrade Compose Multiplatform and AndroidX Compose to `1.13.0`. Compose UI requires compile SDK `37.1`. Wasm requires Kotlin `2.4.20` or later.
 
@@ -15,6 +20,7 @@
 
 ### Fixed
 
+- Reject duplicate bound types in any position in kotlin-inject contributions.
 - Ignore implicit Gradle grouping projects when identifying libraries for `checkModuleStructureNesting`.
 
 ### Security

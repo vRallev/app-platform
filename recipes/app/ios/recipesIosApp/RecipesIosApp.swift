@@ -8,15 +8,11 @@
 import SwiftUI
 import RecipesApp
 
-class AppDelegate: NSObject, UIApplicationDelegate, RootScopeProvider {
-    let demoApplication: DemoApplication = DemoApplication()
-    
-    var rootScope: Scope {
-        get { demoApplication.rootScope }
-    }
-    
+class AppDelegate: NSObject, UIApplicationDelegate {
+    private(set) var recipes: IosRecipes!
+
     func application(_ application: UIApplication, didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey: Any]? = nil) -> Bool {
-        demoApplication.create(appComponent: IosAppComponentKt.createIosAppComponent(application: application, rootScopeProvider: demoApplication))
+        recipes = IosRecipes(application: application)
         return true
     }
 }

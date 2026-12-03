@@ -65,7 +65,7 @@
 			isa = PBXNativeTarget;
 			buildConfigurationList = 3CDBC1912EC2A9110038D55D /* Build configuration list for PBXNativeTarget "recipesIosApp" */;
 			buildPhases = (
-				3CDBC19A2EC2A94B0038D55D /* Compile Kotlin Framework */,
+				3CDBC19A2EC2A94B0038D55D /* Compile Kotlin for Swift */,
 				3CDBC16C2EC2A90F0038D55D /* Sources */,
 				3CDBC16D2EC2A90F0038D55D /* Frameworks */,
 				3CDBC16E2EC2A90F0038D55D /* Resources */,
@@ -129,7 +129,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		3CDBC19A2EC2A94B0038D55D /* Compile Kotlin Framework */ = {
+		3CDBC19A2EC2A94B0038D55D /* Compile Kotlin for Swift */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -139,14 +139,14 @@
 			);
 			inputPaths = (
 			);
-			name = "Compile Kotlin Framework";
+			name = "Compile Kotlin for Swift";
 			outputFileListPaths = (
 			);
 			outputPaths = (
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 			shellPath = /bin/sh;
-			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/../../..\"\n./gradlew :recipes:app-framework:impl:embedAndSignAppleFrameworkForXcode\n";
+			shellScript = "if [ \"YES\" = \"$OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED\" ]; then\n  echo \"Skipping Gradle build task invocation due to OVERRIDE_KOTLIN_BUILD_IDE_SUPPORTED environment variable set to \\\"YES\\\"\"\n  exit 0\nfi\ncd \"$SRCROOT/../../..\"\n./gradlew :recipes:app:ios:embedSwiftExportForXcode\n";
 		};
 /* End PBXShellScriptBuildPhase section */
 

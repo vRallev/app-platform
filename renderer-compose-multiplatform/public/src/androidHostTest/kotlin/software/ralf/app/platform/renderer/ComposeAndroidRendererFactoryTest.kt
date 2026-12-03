@@ -39,7 +39,9 @@ class ComposeAndroidRendererFactoryTest {
   @Test
   fun `an unsupported renderer cannot be wrapped`() = runTest {
     val factory = factory()
-    assertFailure { factory.getRenderer(UnsupportedModel::class) }
+    assertFailure {
+        val _ = factory.getRenderer(UnsupportedModel::class)
+      }
       .isInstanceOf<IllegalStateException>()
       .messageContains(
         "Unsupported renderer type class software.ralf.app.platform." +

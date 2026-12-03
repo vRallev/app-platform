@@ -38,8 +38,24 @@ internal sealed interface Platform {
         project.libs.findVersion("ios.deploymentTarget").get().requiredVersion
 
       target.binaries.configureEach { binary ->
-        binary.freeCompilerArgs +=
-          "-Xoverride-konan-properties=minVersion.ios=$minimumIosDeploymentTarget"
+        binary.linkTaskProvider.configure { task ->
+          task.toolOptions.freeCompilerArgs.add(
+            "-Xoverride-konan-properties=minVersion.ios=$minimumIosDeploymentTarget",
+          )
+        }
+      }
+
+      // The iOS app links the library produced by Swift export.
+      if (project.path == project.appOrNull?.iosAppProjectPath) {
+        // Kotlin generates the entire Swift export bridge, including unchecked casts.
+        target.compilations
+          .named { it == "swiftExportMain" }
+          .configureEach { compilation ->
+            compilation.compileTaskProvider.configure { task ->
+              task.compilerOptions.allWarningsAsErrors.set(false)
+            }
+          }
+        return
       }
 
       target.binaries.framework {
@@ -194,6 +210,11 @@ internal sealed interface Platform {
 
       if (path == app?.desktopAppProjectPath) {
         add(DesktopPlatform(project = this@allPlatforms))
+        return@buildSet
+      }
+      if (path == app?.iosAppProjectPath) {
+        add(IosSimulatorArm64(project = this@allPlatforms))
+        add(IosArm64(project = this@allPlatforms))
         return@buildSet
       }
       if (path == app?.webAppProjectPath) {

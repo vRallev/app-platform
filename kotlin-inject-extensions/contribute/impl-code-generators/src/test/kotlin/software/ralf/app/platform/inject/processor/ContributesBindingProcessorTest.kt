@@ -229,8 +229,10 @@ class ContributesBindingProcessorTest {
             import me.tatarka.inject.annotations.Inject
 
             interface Base
+            interface Base2
 
             @Inject
+            @ContributesBinding(Unit::class, boundType = Base2::class)
             @ContributesBinding(Unit::class, boundType = Base::class)
             @ContributesBinding(Unit::class, boundType = Base::class)
             class Impl : Base, Base2 

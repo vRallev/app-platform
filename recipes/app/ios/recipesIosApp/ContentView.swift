@@ -9,14 +9,10 @@ import SwiftUI
 import RecipesApp
 
 struct ComposeView: UIViewControllerRepresentable {
-    private var rootScopeProvider: RootScopeProvider
-
-    init(rootScopeProvider: RootScopeProvider) {
-        self.rootScopeProvider = rootScopeProvider
-    }
+    let recipes: IosRecipes
 
     func makeUIViewController(context: Context) -> UIViewController {
-        MainViewControllerKt.mainViewController(rootScopeProvider: rootScopeProvider)
+        recipes.composeViewController()
     }
 
     func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
@@ -51,13 +47,11 @@ struct ContentView: View {
             Spacer()
         }
         .sheet(isPresented: $showComposeRecipes) {
-            ComposeView(rootScopeProvider: appDelegate)
+            ComposeView(recipes: appDelegate.recipes)
                 .ignoresSafeArea(.keyboard) // Compose has its own keyboard handler
         }
         .sheet(isPresented: $showSwiftUIRecipe) {
-            SwiftUiRootPresenterView(
-                homePresenter: SwiftUiHomePresenterBuilder(appDelegate: appDelegate).makeHomePresenter()
-            )
+            SwiftUiRootPresenterView(recipes: appDelegate.recipes)
         }
     }
 }

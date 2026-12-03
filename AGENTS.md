@@ -127,7 +127,7 @@ open recipes/app/ios/recipesIosApp.xcodeproj
 The Xcode projects include a shell build phase that calls Gradle:
 
 - `:sample:app-framework:impl:embedAndSignAppleFrameworkForXcode`
-- `:recipes:app-framework:impl:embedAndSignAppleFrameworkForXcode`
+- `:recipes:app:ios:embedSwiftExportForXcode`
 
 If you only want to build the Kotlin framework without opening Xcode:
 
@@ -136,7 +136,11 @@ If you only want to build the Kotlin framework without opening Xcode:
 ./gradlew :recipes:app-framework:impl:linkDebugFrameworkIosSimulatorArm64
 ```
 
-CI builds the sample iOS wrapper with `xcodebuild -project sample/app/ios/iosApp.xcodeproj -scheme iosApp ... -destination id=<simulator-id>`. Use `xcrun simctl list devices` to pick a simulator if you need a pure CLI invocation.
+CI builds both iOS apps for a generic simulator. To compile the exported Swift API and the recipes app locally:
+
+```bash
+xcodebuild -project recipes/app/ios/recipesIosApp.xcodeproj -scheme recipesIosApp -configuration Debug -destination 'generic/platform=iOS Simulator' ARCHS=arm64 ONLY_ACTIVE_ARCH=YES
+```
 
 ### Desktop
 
