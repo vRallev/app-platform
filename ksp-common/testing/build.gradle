@@ -2,6 +2,16 @@ plugins {
     id 'software.ralf.app.platform.lib.jvm'
 }
 
+// Kotlin Compile Testing requires Java 17.
+java {
+    sourceCompatibility = JavaVersion.VERSION_17
+    targetCompatibility = JavaVersion.VERSION_17
+}
+
+kotlin.compilerOptions {
+    jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
+}
+
 dependencies {
     api libs.assertk
     api libs.kotlin.compile.testing.core

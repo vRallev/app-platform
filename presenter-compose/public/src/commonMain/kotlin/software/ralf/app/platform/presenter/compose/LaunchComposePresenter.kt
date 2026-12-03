@@ -17,6 +17,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.isActive
 import software.ralf.app.platform.ExperimentalAppPlatform
 import software.ralf.app.platform.presenter.BaseModel
 import software.ralf.app.platform.presenter.Presenter
@@ -36,6 +37,7 @@ public fun <InputT : Any, ModelT : BaseModel> CoroutineScope.launchComposePresen
   input: StateFlow<InputT>,
   recompositionMode: RecompositionMode,
 ): Presenter<ModelT> {
+  check(isActive) { "Cannot launch a presenter in an inactive coroutine scope." }
   return object : Presenter<ModelT> {
     override val model: StateFlow<ModelT> =
       launchMolecule(recompositionMode) {
