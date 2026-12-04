@@ -14,8 +14,10 @@ import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.plugins.ExtensionAware
 import org.gradle.api.plugins.PluginContainer
 import org.gradle.api.tasks.TaskProvider
+import org.gradle.api.tasks.compile.JavaCompile
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import software.ralf.app.platform.gradle.isTestingModule
 import software.ralf.app.platform.gradle.moduleType
 
 internal val Project.libs: VersionCatalog
@@ -25,9 +27,24 @@ internal val Project.ci
   get() = providers.gradleProperty("CI").isPresent || System.getenv("CI") != null
 
 internal val Project.javaVersion
-  get() = JavaVersion.toVersion(libs.findVersion("jvm.compatibility").get().requiredVersion)
+  get() =
+    if (isTestingModule()) {
+      testJavaVersion
+    } else {
+      JavaVersion.toVersion(libs.findVersion("jvm.compatibility").get().requiredVersion)
+    }
 internal val Project.javaTarget
   get() = JvmTarget.fromTarget(javaVersion.toString())
+
+internal val Project.testJavaVersion
+  get() = JavaVersion.toVersion(libs.findVersion("jvm.test").get().requiredVersion)
+internal val Project.testJvmTarget
+  get() = JvmTarget.fromTarget(testJavaVersion.toString())
+
+internal fun JavaCompile.targetJava(version: JavaVersion) {
+  sourceCompatibility = version.toString()
+  targetCompatibility = version.toString()
+}
 
 internal val Project.safePathString: String
   get() = path.replace(':', '-').substring(1)

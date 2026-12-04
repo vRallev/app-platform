@@ -1,8 +1,10 @@
 package software.ralf.app.platform.gradle.buildsrc
 
+import com.android.build.api.variant.ApplicationAndroidComponentsExtension
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.jetbrains.kotlin.gradle.dsl.KotlinAndroidProjectExtension
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import software.ralf.app.platform.gradle.buildsrc.AppPlatformExtension.Companion.appPlatformBuildSrc
 import software.ralf.app.platform.gradle.buildsrc.AppPlatformExtension.Companion.appPlatformGradlePlugin
 
@@ -42,6 +44,19 @@ public open class AndroidAppPlugin : Plugin<Project> {
     extensions.getByType(KotlinAndroidProjectExtension::class.java).compilerOptions {
       allWarningsAsErrors.set(appPlatformBuildSrc.isKotlinWarningsAsErrors())
       jvmTarget.set(javaTarget)
+    }
+
+    extensions.getByType(ApplicationAndroidComponentsExtension::class.java).onVariants { variant ->
+      variant.hostTests.values.forEach { hostTest ->
+        hostTest.configureJavaCompileTask { it.targetJava(testJavaVersion) }
+        val kotlinTaskName = hostTest.computeTaskName("compile", "Kotlin")
+        tasks
+          .withType(KotlinJvmCompile::class.java)
+          .named { it == kotlinTaskName }
+          .configureEach {
+            it.compilerOptions.jvmTarget.set(testJvmTarget)
+          }
+      }
     }
   }
 

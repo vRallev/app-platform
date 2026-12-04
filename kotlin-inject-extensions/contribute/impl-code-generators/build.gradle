@@ -9,15 +9,6 @@ appPlatformBuildSrc {
     enablePublishing true
 }
 
-// Kotlin Compile Testing requires Java 17 only for tests.
-tasks.named('compileTestJava', JavaCompile).configure {
-    options.release.set(17)
-}
-
-tasks.named('compileTestKotlin', org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile).configure {
-    compilerOptions.jvmTarget.set(org.jetbrains.kotlin.gradle.dsl.JvmTarget.JVM_17)
-}
-
 test {
     useJUnitPlatform()
 

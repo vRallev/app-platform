@@ -104,6 +104,8 @@ is encouraged to use this structure:
 The owner of `RoutingRepository` can import `:location-provider:testing` and reuse the provided fake in tests.
 This avoids duplication.
 
+The JVM artifacts of App Platform's `:testing` modules require Java 17 or later.
+
 ??? example "Sample"
 
     The sample app uses `:testing` modules to implement and share fakes across modules, e.g.
