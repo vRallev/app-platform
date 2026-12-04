@@ -6,6 +6,7 @@
 
 ### Changed
 
+- **Breaking change:** Publish common metadata, iOS, Linux, and Wasm libraries as Kotlin Archives. Use Kotlin Gradle plugin `2.5.0` or later and unsuffixed dependency coordinates.
 - Upgrade the starter and list-detail blueprints to App Platform `0.2.6` and Kotlin `2.5.0`.
 
 ### Deprecated
