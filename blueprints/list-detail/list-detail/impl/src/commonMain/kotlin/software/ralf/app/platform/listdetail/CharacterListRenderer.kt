@@ -67,19 +67,6 @@ class CharacterListRenderer : ComposeRenderer<CharacterListPresenter.Model>() {
   @Composable
   private fun CharacterItem(character: Character, selected: Boolean, onClick: () -> Unit) {
     ListItem(
-      headlineContent = {
-        Text(
-          text = character.name,
-          modifier =
-            Modifier.sharedCharacterBounds(
-              characterId = character.id,
-              element = CharacterSharedElementKey.Element.Name,
-            ),
-          maxLines = 1,
-          overflow = TextOverflow.Ellipsis,
-          style = AppTheme.typography.titleMedium,
-        )
-      },
       supportingContent = {
         Text(
           text =
@@ -119,6 +106,18 @@ class CharacterListRenderer : ComposeRenderer<CharacterListPresenter.Model>() {
       modifier =
         Modifier.selectable(selected = selected, onClick = onClick)
           .testTag("character-${character.id}"),
-    )
+    ) {
+      Text(
+        text = character.name,
+        modifier =
+          Modifier.sharedCharacterBounds(
+            characterId = character.id,
+            element = CharacterSharedElementKey.Element.Name,
+          ),
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = AppTheme.typography.titleMedium,
+      )
+    }
   }
 }

@@ -468,14 +468,11 @@ jobs:
           name: maven-local
           path: ${{ runner.temp }}/maven-local
 
-      - name: Use published App Platform version and matching Metro compiler
+      - name: Use locally published App Platform version
         run: |
           version=$(sed -n 's/^VERSION_NAME=//p' "$GITHUB_WORKSPACE/gradle.properties")
           test -n "$version"
           sed -i "s/^app-platform = .*/app-platform = \"$version\"/" gradle/libs.versions.toml
-          # TODO: Remove the Metro override when both blueprints adopt the Kotlin 2.5 App Platform release and Metro 1.6.1 or newer.
-          metro=$(grep '^metro = "' "$GITHUB_WORKSPACE/gradle/libs.versions.toml")
-          sed -i "s/^metro = \".*\"$/$metro/" gradle/libs.versions.toml
 
       - name: Build Android, Desktop and Wasm and run Desktop tests
         run: >

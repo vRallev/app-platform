@@ -6,6 +6,8 @@
 
 ### Changed
 
+- Upgrade the starter and list-detail blueprints to App Platform `0.2.6` and Kotlin `2.5.0`.
+
 ### Deprecated
 
 ### Removed
