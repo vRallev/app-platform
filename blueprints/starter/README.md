@@ -35,6 +35,8 @@ Platform entry points call `RendererFactory.renderCompose()`. Parent renderers u
 
 ## Running the App
 
+Run Gradle with JDK 21 or later.
+
 ### Android
 
 Install Android SDK Platform 37.1.

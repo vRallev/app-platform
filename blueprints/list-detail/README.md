@@ -426,7 +426,7 @@ architectural layer.
 
 ## Run
 
-Run commands from this directory.
+Run Gradle with JDK 21 or later. Run commands from this directory.
 
 ### Android
 
@@ -447,7 +447,7 @@ presets.
 
 The desktop application is configured with
 [Compose Hot Reload](https://github.com/JetBrains/compose-hot-reload), currently pinned to
-`1.2.0`. Start it in automatic reload mode with:
+`1.3.0`. Start it in automatic reload mode with:
 
 ```bash
 ./gradlew :app:desktop:hotRunDesktop --auto
