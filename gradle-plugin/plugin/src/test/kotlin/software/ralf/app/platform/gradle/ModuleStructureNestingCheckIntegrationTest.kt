@@ -36,6 +36,38 @@ class ModuleStructureNestingCheckIntegrationTest {
   }
 
   @Test
+  fun `implicit grouping projects do not establish library boundaries`() {
+    fixture(":features:libs:internal-utils:public", ":features:libs:example:public")
+    File(projectDir, "features/libs/internal-utils/public/build.gradle").writeText("")
+    File(projectDir, "features/libs/example/public/build.gradle").writeText("")
+
+    val result = runner("checkModuleStructureNesting").build()
+
+    assertThat(result.task(":checkModuleStructureNesting")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
+  }
+
+  @Test
+  fun `real internal modules establish a library boundary that requires an exact exception`() {
+    fixture(":features:libs:internal-utils:tools", ":features:libs:example:public")
+    File(projectDir, "features/libs/internal-utils/build.gradle.kts").writeText("")
+    File(projectDir, "features/libs/example/public/build.gradle").writeText("")
+
+    val nested = runner("checkModuleStructureNesting").buildAndFail()
+    assertThat(nested.output)
+      .contains(
+        ":features:libs contains :features:libs:example:public, :features:libs:internal-utils:tools",
+      )
+
+    nestingCheck(path = ":", options = "allowNestedLibrariesIn ':features'")
+    val wrongException = runner("checkModuleStructureNesting").buildAndFail()
+    assertThat(wrongException.output).contains("libraries in the checked subtree: :features.")
+
+    nestingCheck(path = ":", options = "allowNestedLibrariesIn ':features:libs'")
+    val allowed = runner("checkModuleStructureNesting").build()
+    assertThat(allowed.task(":checkModuleStructureNesting")?.outcome).isEqualTo(TaskOutcome.SUCCESS)
+  }
+
+  @Test
   fun `root lifecycle check rejects nesting without module structure conventions`() {
     fixture(":abc:public", ":abc:def:public")
     File(projectDir, "build.gradle").appendText("\napply plugin: 'base'\n")

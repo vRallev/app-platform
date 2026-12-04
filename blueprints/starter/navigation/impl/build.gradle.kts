@@ -24,7 +24,11 @@ kotlin {
   }
 
   androidLibrary {
-    compileSdk = libs.versions.android.compileSdk.get().toInt()
+    compileSdk {
+      version = release(libs.versions.android.compileSdk.get().toInt()) {
+        minorApiLevel = libs.versions.android.compileSdkMinor.get().toInt()
+      }
+    }
     minSdk = libs.versions.android.minSdk.get().toInt()
 
     withHostTest { isReturnDefaultValues = true }
@@ -47,6 +51,7 @@ kotlin {
   sourceSets {
     commonMain {
       dependencies {
+        implementation(libs.compose.foundation)
         implementation(libs.compose.material)
         implementation(libs.compose.material.icons)
         implementation(project(":templates:public"))

@@ -17,6 +17,23 @@
 ### Other Notes & Contributions
 
 
+## [0.2.6] - 2026-12-03
+
+### Changed
+
+- **Breaking change:** Raise the minimum Android API level for App Platform from `23` to `24`.
+- Upgrade Kotlin to `2.5.0`.
+- Upgrade Metro to `1.6.1` for Kotlin `2.5.0` compatibility.
+- Upgrade Compose Multiplatform to `1.13.0` and AndroidX Compose to `1.13.1`.
+- Upgrade Molecule to `2.3.0`.
+- Warn when a caller discards the renderer returned by `RendererFactory`.
+- Update the SwiftUI recipe to collect typed presenter models with Kotlin Swift export.
+
+### Fixed
+
+- Ignore implicit Gradle grouping projects when identifying libraries for `checkModuleStructureNesting`.
+- Reject duplicate bound types in any position in kotlin-inject contributions.
+
 ## [0.2.5] - 2026-11-23
 
 ### Fixed
@@ -389,7 +406,8 @@
 
 - Initial release.
 
-[Unreleased]: https://github.com/vRallev/app-platform/compare/0.2.5...HEAD
+[Unreleased]: https://github.com/vRallev/app-platform/compare/0.2.6...HEAD
+[0.2.6]: https://github.com/vRallev/app-platform/compare/0.2.6
 [0.2.5]: https://github.com/vRallev/app-platform/compare/0.2.5
 [0.2.4]: https://github.com/vRallev/app-platform/compare/0.2.4
 [0.2.3]: https://github.com/vRallev/app-platform/compare/0.2.3

@@ -14,6 +14,8 @@ import org.gradle.work.DisableCachingByDefault
 internal abstract class ModuleStructureNestingCheckTask : DefaultTask() {
   @get:Input abstract val projectPaths: SetProperty<String>
 
+  @get:Input abstract val modulePaths: SetProperty<String>
+
   @get:Input abstract val enableLibraryNestingCheck: Property<Boolean>
 
   @get:Input abstract val allowedNestedLibraryPaths: SetProperty<String>
@@ -31,7 +33,8 @@ internal abstract class ModuleStructureNestingCheckTask : DefaultTask() {
 
     val paths = projectPaths.get()
     val libraries =
-      paths
+      modulePaths
+        .get()
         .filter { it.moduleTypeFromProjectPath() !in setOf(ModuleType.APP, ModuleType.UNKNOWN) }
         .map { it.substringBeforeLast(':') }
         .filter { it.isNotEmpty() }
@@ -75,7 +78,13 @@ internal abstract class ModuleStructureNestingCheckTask : DefaultTask() {
           "checkModuleStructureNesting",
           ModuleStructureNestingCheckTask::class.java,
         ) { task ->
-          task.projectPaths.set(subprojects.map { it.isolated.path })
+          val projects = subprojects
+          task.projectPaths.set(projects.map { it.isolated.path })
+          task.modulePaths.set(
+            projects
+              .filter { it.childProjects.isEmpty() || it.buildFile.isFile }
+              .map { it.isolated.path },
+          )
           task.enableLibraryNestingCheck.set(options.isLibraryNestingCheckEnabled())
           task.allowedNestedLibraryPaths.set(options.allowedNestedLibraryPaths())
         }

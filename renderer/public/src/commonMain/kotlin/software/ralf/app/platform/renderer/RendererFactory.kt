@@ -1,3 +1,5 @@
+@file:MustUseReturnValues
+
 package software.ralf.app.platform.renderer
 
 import kotlin.reflect.KClass

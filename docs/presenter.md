@@ -1231,39 +1231,25 @@ the renderer-level navigation container and back gesture integration.
 
 #### `Presenters` and SwiftUI `Views`
 
-In iOS it's possible to connect `Presenters` to SwiftUI `Views` so `Presenter` logic can be shared while keeping UI
-native. The Recipes app demonstrates a [set of Swift APIs](https://github.com/vRallev/app-platform/tree/main/recipes/app/ios/recipesIosApp/PresenterViews)
-that demonstrate how to launch a `Presenter` and render SwiftUI `Views` in the iOS flavor. Note that App Platform 
-does not provide an API equivalent of SwiftUI `Renderers`. As such, we need to decide how to observe the flow of models 
-from a given `Presenter` and create `Views` from them.
-
-To obtain an observable stream of models, `Presenter` can be extended to provide an `AsyncThrowingStream` from the 
-model `StateFlow`. It's also possible to implement a convenient extension of `Flow` so we can convert any `Flow` to an
-`AsyncThrowingStream`.
+The Recipes app uses [Swift export](https://kotlinlang.org/docs/native-swift-export.html) to collect a
+Kotlin `Flow<SwiftUiHomePresenter.Model>` in SwiftUI. The Kotlin flow creates a `ComposePresenterScope`
+for each collector and cancels the scope in `finally`. SwiftUI cancels its `.task` when the view disappears.
 
 ```swift
-extension Presenter {
-    func viewModels<Model>(ofType type: Model.Type) -> AsyncThrowingStream<Model, Error> {
-        model
-            .values()
-            .compactMap { $0 as? Model }
-            .asAsyncThrowingStream()
-    }
-}
-
-extension Kotlinx_coroutines_coreFlow {
-    /// The Flows send Any, so we lose type information and need to cast at runtime instead of getting a type-safe compile time check.
-    func values() -> AsyncThrowingStream<Any?, Error> {
-        let collector = Kotlinx_coroutines_coreFlowCollectorImpl<Any?>()
-        collect(collector: collector, completionHandler: collector.onComplete(_:))
-        return collector.values
+.task {
+    do {
+        for try await model in recipes.homeModels().asAsyncSequence() {
+            self.model = model
+        }
+    } catch {
+        if !Task.isCancelled {
+            fatalError("View model error: \(error)")
+        }
     }
 }
 ```
 
-Given a `Model` there are multiple ways to implement association with some SwiftUI `View`. The Recipes app chooses to
-create a [`protocol`](https://docs.swift.org/swift-book/documentation/the-swift-programming-language/protocols/) for
-view creation and extend `BaseModel` to create views under the requirement of its conformance:
+The recipe uses a Swift protocol to select the view for each model. `RecipeModel` is the exported alias for `BaseModel`.
 
 ```swift
 protocol PresenterViewModel {
@@ -1271,18 +1257,13 @@ protocol PresenterViewModel {
     @ViewBuilder @MainActor func makeViewRenderer() -> Self.Renderer
 }
 
-extension BaseModel {
-    @MainActor func getViewRenderer() -> AnyView {
-        guard let viewModel = self as? (any PresenterViewModel) else {
-            assertionFailure("ViewModel \(self) does not conform to `PresenterViewModel`")
-
-            // This is an implementation detail. If crashing is preferred even in production builds, `fatalError(..)`
-            // can be used instead
-            return AnyView(Text("Error, some ViewModel was not implemented!"))
-        }
-
-        return AnyView(viewModel.makeViewRenderer())
+@MainActor func viewRenderer(for model: RecipeModel) -> AnyView {
+    guard let viewModel = model as? any PresenterViewModel else {
+        assertionFailure("Model \(model) does not conform to PresenterViewModel")
+        return AnyView(Text("Missing renderer for \(model)"))
     }
+
+    return AnyView(viewModel.makeViewRenderer())
 }
 ```
 
@@ -1375,7 +1356,7 @@ conform. To resolve this in the recipe we simply represent each `Model` by the i
 backstack as we do not require more complex identifiers.
 
 ```swift
-extension SwiftUiHomePresenter.Model {
+extension HomeModel {
     func pathBinding() -> Binding<[Int]> {
         .init {
             // drop the first value of the backstack from the path because that should be the root view
@@ -1384,31 +1365,21 @@ extension SwiftUiHomePresenter.Model {
 
             // the resulting backstack indices the presenter should compute on is the first index (0) that was
             // dropped as well as the remaining indices post modification
-            let indicesBackstack = [0] + modifiedIndices.map { $0.toKotlinInt() }
+            let indicesBackstack = [0] + modifiedIndices.map(Int32.init)
 
-            self.onEvent(
-                SwiftUiHomePresenterEventBackstackModificationEvent (
-                    indicesBackstack: indicesBackstack
-                )
-            )
+            self.updateBackstack(indices: indicesBackstack)
         }
     }
 }
 
-private struct NavigationStackView: View {
-    var backstack: [BaseModel]
-    var model: SwiftUiHomePresenter.Model
-
-    init(model: SwiftUiHomePresenter.Model) {
-        self.backstack = model.modelBackstack
-        self.model = model
-    }
+struct SwiftUiHomePresenterView: View {
+    var model: HomeModel
 
     var body: some View {
         NavigationStack(path: model.pathBinding()) {
-            backstack[0].getViewRenderer()
+            viewRenderer(for: model.modelBackstack[0])
                 .navigationDestination(for: Int.self) { index in
-                    backstack[index].getViewRenderer()
+                    viewRenderer(for: model.modelBackstack[index])
                 }
         }
     }

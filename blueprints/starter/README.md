@@ -37,6 +37,8 @@ Platform entry points call `RendererFactory.renderCompose()`. Parent renderers u
 
 ### Android
 
+Install Android SDK Platform 37.1.
+
 ```bash
 ./gradlew :app:android:installDebug
 ```

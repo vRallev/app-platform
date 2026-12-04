@@ -90,15 +90,13 @@ public interface ContextAware {
   ): MergeScope {
     val explicitScopes = annotations.map { annotation -> annotation.scopeParameter() }
 
-    explicitScopes.scan(explicitScopes.first().declaration.requireQualifiedName()) { previous, next
-      ->
-      check(previous == next.declaration.requireQualifiedName(), clazz) {
-        "All scopes on annotations must be the same."
-      }
-      previous
+    val scope = explicitScopes.first()
+    val scopeName = scope.declaration.requireQualifiedName()
+    check(explicitScopes.all { it.declaration.requireQualifiedName() == scopeName }, clazz) {
+      "All scopes on annotations must be the same."
     }
 
-    return MergeScope(explicitScopes.first())
+    return MergeScope(scope)
   }
 
   private fun KSAnnotation.scopeParameter(): KSType {
@@ -211,15 +209,14 @@ public interface ContextAware {
     clazz: KSClassDeclaration,
     annotations: List<KSAnnotation>,
   ) {
-    annotations
-      .mapNotNull { boundTypeFromAnnotation(it) }
-      .map { it.declaration.requireQualifiedName() }
-      .takeIf { it.isNotEmpty() }
-      ?.reduce { previous, next ->
-        check(previous != next, clazz) { "The same type should not be contributed twice: $next." }
-
-        previous
+    val seen = mutableSetOf<String>()
+    for (annotation in annotations) {
+      val boundType =
+        boundTypeFromAnnotation(annotation)?.declaration?.requireQualifiedName() ?: continue
+      check(seen.add(boundType), clazz) {
+        "The same type should not be contributed twice: $boundType."
       }
+    }
   }
 
   public fun KSClassDeclaration.findAnnotationsAtLeastOne(

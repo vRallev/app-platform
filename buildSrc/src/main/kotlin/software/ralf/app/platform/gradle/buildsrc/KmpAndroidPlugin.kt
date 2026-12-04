@@ -16,7 +16,7 @@ public open class KmpAndroidPlugin : Plugin<Project> {
     val targetSdk = libs.findVersion("android.targetSdk").get().requiredVersion.toInt()
 
     androidKmpTarget.apply {
-      compileSdk = libs.findVersion("android.compileSdk").get().requiredVersion.toInt()
+      compileSdk { configureAndroidCompileSdk(this) }
       minSdk = libs.findVersion("android.minSdk").get().requiredVersion.toInt()
       aarMetadata.minCompileSdk = minSdk
       compilerOptions { jvmTarget.set(javaTarget) }
