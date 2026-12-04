@@ -1,6 +1,5 @@
 package software.ralf.app.platform.gradle.buildsrc
 
-import com.android.build.api.dsl.KotlinMultiplatformAndroidHostTestCompilation
 import org.gradle.api.Project
 import org.gradle.api.plugins.JavaPluginExtension
 import org.jetbrains.kotlin.gradle.plugin.mpp.KotlinNativeTarget
@@ -83,13 +82,6 @@ internal sealed interface Platform {
 
     override fun configurePlatform() {
       project.androidKmpTarget.compilerOptions { jvmTarget.set(project.javaTarget) }
-      project.androidKmpTarget.compilations
-        .withType(KotlinMultiplatformAndroidHostTestCompilation::class.java)
-        .configureEach { compilation ->
-          compilation.compileTaskProvider.configure {
-            it.compilerOptions.jvmTarget.set(project.testJvmTarget)
-          }
-        }
     }
   }
 
@@ -98,14 +90,7 @@ internal sealed interface Platform {
     override val unitTestTaskName: String = "desktopTest"
 
     override fun configurePlatform() {
-      val desktop = project.kmpExtension.jvm("desktop")
-      desktop.compilerOptions { jvmTarget.set(project.javaTarget) }
-      desktop.compilations.named("test").configure { compilation ->
-        compilation.compileTaskProvider.configure {
-          it.compilerOptions.jvmTarget.set(project.testJvmTarget)
-        }
-        compilation.compileJavaTaskProvider?.configure { it.targetJava(project.testJavaVersion) }
-      }
+      project.kmpExtension.jvm("desktop").compilerOptions { jvmTarget.set(project.javaTarget) }
 
       with(project.extensions.getByType(JavaPluginExtension::class.java)) {
         sourceCompatibility = project.javaVersion
