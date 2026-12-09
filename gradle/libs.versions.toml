@@ -38,7 +38,7 @@ compose-multiplatform = "1.13.0"
 coroutines = "1.11.0"
 detekt = "2.0.0-alpha.6"
 graphviz-java = "0.18.1"
-junit = "5.14.4"
+junit = "6.1.3"
 jvm-compatibility = "11"
 # BuildSrc runs on the same JDK as CI. Metro requires at least JDK 21, and CI now uses JDK 25, so compile buildSrc
 # with 25.
