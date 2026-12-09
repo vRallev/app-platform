@@ -171,6 +171,25 @@ class ModuleStructurePluginTest {
   }
 
   @Test
+  fun `JVM checks runtime-only dependencies in main, tests and test fixtures`() {
+    val project = createImplModule()
+    project.plugins.apply("java-test-fixtures")
+    project.dependencies.add("runtimeOnly", "com.example:main-impl:1.0")
+    project.dependencies.add("testRuntimeOnly", "com.example:test-impl:1.0")
+    project.dependencies.add("testFixturesRuntimeOnly", "com.example:fixtures-impl:1.0")
+
+    project.appPlatform.enableModuleStructure(true)
+    project.evaluate()
+
+    assertFailure { project.dependencyCheckTask().checkDependencies() }
+      .messageContains("com.example:main-impl:1.0")
+    assertFailure { project.testDependencyCheckTask().checkDependencies() }
+      .messageContains("com.example:test-impl:1.0")
+    assertFailure { project.testFixturesDependencyCheckTask().checkDependencies() }
+      .messageContains("com.example:fixtures-impl:1.0")
+  }
+
+  @Test
   fun `test compilation cannot depend on an impl module`() {
     val project = createImplModule()
     project.createLibrary("other-library", "impl")
@@ -212,6 +231,22 @@ class ModuleStructurePluginTest {
     project.evaluate()
 
     project.testDependencyCheckTask().checkDependencies()
+  }
+
+  @Test
+  fun `multiplatform checks runtime-only dependencies inherited from commonMain`() {
+    val project = createModule(name = "impl")
+    project.createLibrary("other-library", "impl")
+    project.plugins.apply(PluginIds.KOTLIN_MULTIPLATFORM)
+    project.kmpExtension.jvm()
+    project.plugins.apply(AppPlatformPlugin::class.java)
+    project.dependencies.add("commonMainRuntimeOnly", project.project(":other-library:impl"))
+
+    project.appPlatform.enableModuleStructure(true)
+    project.evaluate()
+
+    assertFailure { project.dependencyCheckTask().checkDependencies() }
+      .messageContains(":other-library:impl")
   }
 
   @Test
@@ -322,6 +357,28 @@ class ModuleStructurePluginTest {
         .get()
     assertThat(mainTask.onlyIf.isSatisfiedBy(mainTask)).isTrue()
     assertThat(testTask.onlyIf.isSatisfiedBy(testTask)).isFalse()
+  }
+
+  @Test
+  fun `Android debugRuntimeOnly cannot depend on another library's impl`() {
+    val project = createModule(name = "impl")
+    project.createLibrary("other-library", "impl")
+    project.plugins.apply(AppPlatformPlugin::class.java)
+    project.appPlatform.moduleStructureOptions().allowLibraryImplToImplDependencies(true)
+    project.registerModuleStructureDependencyCheckTask()
+    project.plugins.apply(PluginIds.ANDROID_LIBRARY)
+    project.dependencies.add("debugRuntimeOnly", project.project(":other-library:impl"))
+
+    val task =
+      project.tasks
+        .named(
+          "checkModuleStructureDependenciesAndroidDebug",
+          ModuleStructureDependencyCheckTask::class.java,
+        )
+        .get()
+    assertFailure { task.checkDependencies() }
+      .isInstanceOf<GradleException>()
+      .messageContains(":other-library:impl")
   }
 
   @Test

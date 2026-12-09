@@ -26,16 +26,16 @@ public abstract class ModuleStructureDependencyCheckTask : DefaultTask() {
   /** The path of this module, e.g. `:presenter:public`. */
   @get:Input public abstract var modulePath: String
 
-  /** Structured module dependencies declared on or inherited by the compile configuration. */
+  /** Direct module dependencies declared on or inherited by the compile and runtime classpaths. */
   @get:Input public abstract var moduleCompileClasspath: Set<String>
 
   /** Whether `:impl` dependencies within the same library are allowed. */
   @get:Input public abstract val allowLibraryImplToImplDependencies: Property<Boolean>
 
-  /** Whether the checked compile classpath belongs to test fixtures. */
+  /** Whether the checked classpaths belong to test fixtures. */
   @get:Input public abstract val testFixtures: Property<Boolean>
 
-  /** Whether the checked compile classpath belongs to a test compilation. */
+  /** Whether the checked classpaths belong to a test compilation. */
   @get:Input public abstract val testCompilation: Property<Boolean>
 
   /** An empty output makes the task work with up-to-date checks. */
@@ -191,9 +191,9 @@ public abstract class ModuleStructureDependencyCheckTask : DefaultTask() {
         }
       }
 
-      fun registerForConfiguration(
+      fun registerForClasspaths(
         taskSuffix: String,
-        configuration: () -> Configuration,
+        classpaths: () -> List<Configuration>,
         isTestFixtures: Boolean = false,
         isTestCompilation: Boolean = false,
       ) {
@@ -214,8 +214,9 @@ public abstract class ModuleStructureDependencyCheckTask : DefaultTask() {
             task.testFixtures.set(isTestFixtures)
             task.testCompilation.set(isTestCompilation)
             task.moduleCompileClasspath =
-              configuration()
-                .allDependencies
+              classpaths()
+                .asSequence()
+                .flatMap { it.allDependencies }
                 .mapNotNull { dependency ->
                   when (dependency) {
                     is ExternalDependency -> dependency.moduleNotation(isTestCompilation)
@@ -237,24 +238,28 @@ public abstract class ModuleStructureDependencyCheckTask : DefaultTask() {
 
       plugins.withIds(PluginIds.ANDROID_LIBRARY, PluginIds.ANDROID_APP) {
         androidComponents.onVariants { variant ->
-          registerForConfiguration(
+          registerForClasspaths(
             taskSuffix = "android${variant.name.capitalize()}",
-            configuration = { variant.compileConfiguration },
+            classpaths = { listOf(variant.compileConfiguration, variant.runtimeConfiguration) },
           )
 
           variant.nestedComponents.filterIsInstance<TestComponent>().forEach { testComponent ->
-            registerForConfiguration(
+            registerForClasspaths(
               taskSuffix = "android${testComponent.name.capitalize()}",
-              configuration = { testComponent.compileConfiguration },
+              classpaths = {
+                listOf(testComponent.compileConfiguration, testComponent.runtimeConfiguration)
+              },
               isTestCompilation = true,
             )
           }
 
           val testFixtures = (variant as? HasTestFixtures)?.testFixtures
           if (testFixtures != null) {
-            registerForConfiguration(
+            registerForClasspaths(
               taskSuffix = "android${variant.name.capitalize()}TestFixtures",
-              configuration = { testFixtures.compileConfiguration },
+              classpaths = {
+                listOf(testFixtures.compileConfiguration, testFixtures.runtimeConfiguration)
+              },
               isTestFixtures = true,
             )
           }
@@ -268,15 +273,18 @@ public abstract class ModuleStructureDependencyCheckTask : DefaultTask() {
             val isTestCompilation = compilation.name == "test" || compilation.name.endsWith("Test")
             if (compilation.name != "main" && !isTestCompilation) return@configureEach
 
-            registerForConfiguration(
+            registerForClasspaths(
               taskSuffix =
                 if (compilation.name == "main") {
                   name
                 } else {
                   "$name${compilation.name.capitalize()}"
                 },
-              configuration = {
-                configurations.getByName(compilation.compileDependencyConfigurationName)
+              classpaths = {
+                namedClasspaths(
+                  compile = compilation.compileDependencyConfigurationName,
+                  runtime = compilation.runtimeDependencyConfigurationName,
+                )
               },
               isTestCompilation = isTestCompilation,
             )
@@ -298,26 +306,38 @@ public abstract class ModuleStructureDependencyCheckTask : DefaultTask() {
       }
 
       plugins.withId(PluginIds.KOTLIN_JVM) {
-        registerForConfiguration(
+        registerForClasspaths(
           taskSuffix = "jvm",
-          configuration = { configurations.getByName("compileClasspath") },
+          classpaths = {
+            namedClasspaths(compile = "compileClasspath", runtime = "runtimeClasspath")
+          },
         )
 
-        registerForConfiguration(
+        registerForClasspaths(
           taskSuffix = "jvmTest",
-          configuration = { configurations.getByName("testCompileClasspath") },
+          classpaths = {
+            namedClasspaths(compile = "testCompileClasspath", runtime = "testRuntimeClasspath")
+          },
           isTestCompilation = true,
         )
 
         plugins.withId("java-test-fixtures") {
-          registerForConfiguration(
+          registerForClasspaths(
             taskSuffix = "jvmTestFixtures",
-            configuration = { configurations.getByName("testFixturesCompileClasspath") },
+            classpaths = {
+              namedClasspaths(
+                compile = "testFixturesCompileClasspath",
+                runtime = "testFixturesRuntimeClasspath",
+              )
+            },
             isTestFixtures = true,
           )
         }
       }
     }
+
+    private fun Project.namedClasspaths(compile: String, runtime: String?): List<Configuration> =
+      listOfNotNull(compile, runtime).map { configurations.getByName(it) }
 
     private fun ModuleStructureDependencyCheckTask.onlyIfDependencyChecksAreEnabled(
       dependencyChecksEnabled: Property<Boolean>,

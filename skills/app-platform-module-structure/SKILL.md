@@ -141,7 +141,7 @@ Run the consuming project's focused compile and test tasks for each changed modu
 ./gradlew checkModuleStructureDependencies
 ```
 
-The aggregate task checks supported production compile classpaths across Android, JVM, and KMP targets. It also checks Android and JVM test fixtures. Public test fixtures may use `:public` and `:testing`, but not `:impl`.
+The aggregate task checks compile and runtime classpaths for production code and tests on Android, JVM, and KMP targets. It also checks Android and JVM test fixtures. Public test fixtures may use `:public` and `:testing`, but not `:impl`.
 
 When changing `:public`, run the project's API checks. When moving DI contributions or implementation selection, compile the real app graph and platform entry point. Recheck Gradle settings after adding or renaming modules.
 
