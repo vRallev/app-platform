@@ -50,7 +50,9 @@ private fun Project.addSinglePlatformConfigurations() {
   listOf(
       "api",
       "implementation",
+      "runtimeOnly",
       "testImplementation",
+      "testRuntimeOnly",
       "testCompileClasspath",
       "androidTestImplementation",
       "ksp",
@@ -63,6 +65,12 @@ private fun Project.addSinglePlatformConfigurations() {
   configurations
     .getByName("testCompileClasspath")
     .extendsFrom(configurations.getByName("testImplementation"))
+  configurations
+    .maybeCreate("runtimeClasspath")
+    .extendsFrom(configurations.getByName("runtimeOnly"))
+  configurations
+    .maybeCreate("testRuntimeClasspath")
+    .extendsFrom(configurations.getByName("testRuntimeOnly"))
 }
 
 @Suppress("CyclomaticComplexMethod")
@@ -70,6 +78,10 @@ private fun Project.addFakeAndroidComponents() {
   val mainCompileClasspath =
     configurations.maybeCreate("debugCompileClasspath").apply {
       extendsFrom(configurations.getByName("implementation"))
+    }
+  val mainRuntimeClasspath =
+    configurations.maybeCreate("debugRuntimeClasspath").apply {
+      extendsFrom(configurations.maybeCreate("debugRuntimeOnly"))
     }
   val testCompileClasspath =
     configurations.maybeCreate("debugUnitTestCompileClasspath").apply {
@@ -80,6 +92,7 @@ private fun Project.addFakeAndroidComponents() {
       when (method.name) {
         "getName" -> "debugUnitTest"
         "getCompileConfiguration" -> testCompileClasspath
+        "getRuntimeConfiguration" -> configurations.getByName("testRuntimeClasspath")
         else -> method.defaultReturnValue()
       }
     }
@@ -88,6 +101,7 @@ private fun Project.addFakeAndroidComponents() {
       when (method.name) {
         "getName" -> "debug"
         "getCompileConfiguration" -> mainCompileClasspath
+        "getRuntimeConfiguration" -> mainRuntimeClasspath
         "getNestedComponents" -> listOf(testComponent)
         else -> method.defaultReturnValue()
       }

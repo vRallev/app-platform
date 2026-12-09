@@ -14,6 +14,8 @@
 
 ### Fixed
 
+- Check runtime-only dependencies such as `debugRuntimeOnly` for module structure violations.
+
 ### Security
 
 ### Other Notes & Contributions
