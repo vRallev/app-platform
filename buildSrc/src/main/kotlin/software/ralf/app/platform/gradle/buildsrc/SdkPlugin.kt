@@ -1,10 +1,15 @@
 package software.ralf.app.platform.gradle.buildsrc
 
+import buildSrc.BuildConfig.APP_PLATFORM_GROUP
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import org.gradle.api.Project
+import org.jetbrains.kotlin.gradle.ExperimentalKotlinGradlePluginApi
 import org.jetbrains.kotlin.gradle.dsl.KotlinBaseExtension
 import org.jetbrains.kotlin.gradle.dsl.abi.ExperimentalAbiValidation
+import org.jetbrains.kotlin.gradle.plugin.KotlinPlatformType
+import org.jetbrains.kotlin.gradle.plugin.KotlinPublicationFormat
 import software.ralf.app.platform.gradle.ModuleStructurePlugin.Companion.artifactId
+import software.ralf.app.platform.gradle.buildsrc.KmpPlugin.Companion.kmpExtension
 
 internal object SdkPlugin {
   fun Project.publishSdk() {
@@ -38,6 +43,7 @@ internal object SdkPlugin {
         }
       }
     mavenPublish.coordinates(artifactId = artifactId)
+    configureArchiveCapabilities(artifactId)
     mavenPublish.pom { pom ->
       pom.name.set(
         "App Platform ${
@@ -45,6 +51,31 @@ internal object SdkPlugin {
           .joinToString(separator = " ", prefix = "", postfix = "") { it.capitalize() }
       }",
       )
+    }
+  }
+
+  @OptIn(ExperimentalKotlinGradlePluginApi::class)
+  private fun Project.configureArchiveCapabilities(artifactId: String) {
+    if (
+      !isKmpModule ||
+        kmpExtension.publishing.publicationFormat.get() != KotlinPublicationFormat.KOTLIN_ARCHIVE
+    ) {
+      return
+    }
+
+    // Kotlin derives the archive's target capabilities from the Gradle project name. Add the
+    // published coordinates so Gradle can replace older target-specific dependencies.
+    kmpExtension.targets.configureEach { target ->
+      val suffix =
+        when {
+          target.platformType == KotlinPlatformType.native -> target.name.lowercase()
+          target.name == "wasmJs" -> "wasm-js"
+          else -> return@configureEach
+        }
+      val capability = "$APP_PLATFORM_GROUP:$artifactId-$suffix:$versionName"
+      configurations
+        .named { it.startsWith(target.name) && it.endsWith("-published") }
+        .configureEach { it.outgoing.capability(capability) }
     }
   }
 

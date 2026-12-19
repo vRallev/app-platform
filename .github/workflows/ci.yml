@@ -432,6 +432,18 @@ jobs:
           ./gradlew publishToMavenLocal -Dmaven.repo.local="$RUNNER_TEMP/maven-local" --stacktrace --show-version --no-configuration-cache
           ./gradlew -p gradle-plugin publishToMavenLocal -Dmaven.repo.local="$RUNNER_TEMP/maven-local" --stacktrace --show-version --no-configuration-cache
 
+      - name: Check Kotlin Archive target capabilities
+        working-directory: ${{ runner.temp }}/maven-local/software/ralf/app/platform/scope-public
+        run: |
+          jq -e '
+            .component as $root |
+            def provides($variant; $suffix):
+              any(.variants[] | select(.name == $variant) | .capabilities[]?;
+                  .group == $root.group and .name == ($root.module + $suffix) and .version == $root.version);
+            provides("iosArm64ApiElements-published"; "-iosarm64") and
+            provides("wasmJsApiElements-published"; "-wasm-js")
+          ' */*.module
+
       - name: Upload Maven Local
         uses: actions/upload-artifact@v4
         with:

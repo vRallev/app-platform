@@ -5,6 +5,9 @@
 App Platform, its various features and dependencies are all configured through a Gradle plugin. The various options
 are explained in more detail in many of the following sections.
 
+Starting with `0.2.7-SNAPSHOT`, use Kotlin Gradle plugin `2.5.0` or later for multiplatform dependencies.
+Use the root coordinate, such as `software.ralf.app.platform:scope-public`. Gradle selects the target.
+
 === "build.gradle"
 
     ```groovy
