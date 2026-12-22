@@ -29,13 +29,10 @@ interface Presenter<ModelT : BaseModel> {
 }
 ```
 
-`Presenters` can be implemented in many ways as long as they can be converted to this interface. App Platform
-provides and recommends the implementation using [Molecule](https://github.com/cashapp/molecule) since it provides
-many advantages. Molecule is a library that turns a `@Composable` function into a `StateFlow`. It leverages the
-core of [Compose](https://developer.android.com/compose) without bringing in Compose UI as dependency. The primary
-use case of Compose is handling, creating and modifying tree-like data structures, which is a natural fit for
-UI frameworks. Molecule reuses Compose to handle state management and state transitions to implement business
-logic in the form of `@Composable` functions with all the benefits that Compose provides.
+You can implement `Presenter` directly or use `ComposePresenter`. App Platform runs `ComposePresenter` with
+[AndroidX AppState Transform](https://developer.android.com/jetpack/androidx/releases/appstate-transform)
+without Compose UI. `launchComposePresenter()` computes the first model synchronously and publishes updates
+through the same `StateFlow`.
 
 The [ComposePresenter](https://github.com/vRallev/app-platform/blob/main/presenter-compose/public/src/commonMain/kotlin/software/ralf/app/platform/presenter/compose/ComposePresenter.kt)
 interface looks like this:
@@ -196,7 +193,7 @@ root presenter would add a new presenter to the stack and provide its model obje
 
 In the example above, the root presenter would forward the model of the onboarding, delivery or settings presenter
 to the UI layer. The onboarding presenter as shown in the code example can either call the login or registration
-presenter based on a condition. With Molecule calling a child presenter is as easy as invoking a function.
+presenter based on a condition.
 
 ## Parent child communication
 
@@ -325,7 +322,7 @@ val stateFlow = composePresenterScope
           presenter = myPresenter,
           input = Unit
         )
-        .models
+        .model
 
       override fun onCleared() {
         composePresenterScope.cancel()
@@ -335,21 +332,11 @@ val stateFlow = composePresenterScope
 
 !!! info
 
-    By default `ComposePresenterScope` uses the main thread for running presenters and
-    [`RecompositionMode.ContextClock`](https://github.com/cashapp/molecule/blob/trunk/molecule-runtime/src/commonMain/kotlin/app/cash/molecule/RecompositionMode.kt),
-    meaning a new model is produced only once per UI frame and further changes are conflated.
-
-    This behavior can be changed by creating a custom `ComposePresenterScope`, e.g. tests make use of this:
-
-    ```kotlin
-    fun TestScope.composePresenterScope(
-      coroutineContext: CoroutineContext = EmptyCoroutineContext
-    ): ComposePresenterScope {
-      val scope = backgroundScope + CoroutineName("TestComposePresenterScope") + coroutineContext
-
-      return ComposePresenterScope(scope, RecompositionMode.Immediate)
-    }
-    ```
+    App Platform still uses [Molecule](https://github.com/cashapp/molecule) for `RecompositionMode`
+    and the Android and iOS frame clocks. On Android and iOS, the default scope uses
+    `RecompositionMode.ContextClock` to group updates by UI frame. On other platforms,
+    it uses `RecompositionMode.Immediate`. In `runTest`, use `composePresenterScope()`
+    to process updates on the test scheduler.
 
 ### Detached presenters
 
@@ -359,7 +346,7 @@ However, every parent recomposition also invokes every inline child presenter. I
 frequently, then expensive child presenters below it are called just as frequently even when their own input has not
 changed.
 
-Use `presentDetached()` when a child presenter should run in its own Molecule hierarchy:
+Use `presentDetached()` when a child presenter should run in its own composition:
 
 ```kotlin
 class ParentPresenter(
@@ -537,8 +524,7 @@ class MyPresenterTest {
 
 ## Compose runtime
 
-One of the major benefits of using Compose through Molecule is how the framework turns reactive streams such as
-`Flow` and `StateFlow` into imperative code, which then becomes easier to understand, write and maintain.
+Compose lets you work with reactive streams such as `Flow` and `StateFlow` in imperative code.
 Composable functions have a lifecycle, they enter a composition (the presenter starts to be used) and leave
 a composition (the presenter is no longer used). Properties can be made reactive and trigger creating a
 new `Model` whenever they change.

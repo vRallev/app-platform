@@ -14,9 +14,8 @@ public interface ComposePresenterScopeFactory {
   public fun createComposePresenterScope(): ComposePresenterScope
 
   /**
-   * Wraps the given [coroutineScope] in a [ComposePresenterScope] and applies platform specific
-   * defaults in order to run Molecule. [coroutineContext] allows you to add additional elements to
-   * the used [CoroutineScope] and override the platform defaults if necessary.
+   * Wraps [coroutineScope] in a [ComposePresenterScope] with platform defaults. Use
+   * [coroutineContext] to add or override context elements.
    */
   public fun createComposePresenterScopeFromCoroutineScope(
     coroutineScope: CoroutineScope,

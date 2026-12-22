@@ -25,7 +25,7 @@ are explained in more detail in many of the following sections.
       // false by default. Alternative DI option. Configures KSP and adds the kotlin-inject-anvil library as dependency.
       enableKotlinInject true
 
-      // false by default. Configures Molecule and provides access to the ComposePresenter API.
+      // false by default. Enables the ComposePresenter API.
       enableComposePresenters true
 
       // false by default. Adds the Navigation 3 presenter backstack module and enables Compose presenters and Compose UI.
@@ -60,7 +60,7 @@ are explained in more detail in many of the following sections.
       // false by default. Alternative DI option. Configures KSP and adds the kotlin-inject-anvil library as dependency.
       enableKotlinInject(true)
 
-      // false by default. Configures Molecule and provides access to the ComposePresenter API.
+      // false by default. Enables the ComposePresenter API.
       enableComposePresenters(true)
 
       // false by default. Adds the Navigation 3 presenter backstack module and enables Compose presenters and Compose UI.

@@ -6,12 +6,8 @@ import software.ralf.app.platform.presenter.BaseModel
 import software.ralf.app.platform.presenter.Presenter
 
 /**
- * `ComposePresenter` is a presenter that uses Compose core (don't confuse Compose core with Compose
- * UI, Compose UI is built on-top of Compose core) to create a [StateFlow] of models.
- * [Molecule](https://github.com/cashapp/molecule) is leveraged to turn the composable function
- * [present] into a `StateFlow<ModelT>`. By leveraging Compose we can turn reactive code built
- * on-top of Flow and its operators into imperative code using language statements like
- * `if-then-else`, `when` or `try-catch`.
+ * A presenter that uses the Compose runtime without Compose UI. [launchComposePresenter] runs
+ * [present] with AndroidX AppState Transform and publishes the models in a [StateFlow].
  *
  * Note that [ComposePresenter] itself doesn't extend the [Presenter] interface. Use
  * [launchComposePresenter] to transform a [ComposePresenter] to a [Presenter]. To use another

@@ -74,8 +74,7 @@ frameworks and `CoroutineScopes`.
 
 ### Presenters
 
-[Presenters](presenter.md) are implemented using [Molecule](https://github.com/cashapp/molecule). Writing business and
-navigation logic using *Compose* is significantly easier than chaining `Flows`.
+[Presenters](presenter.md) use the Compose runtime to express business and navigation logic without Compose UI.
 
 ### UI
 
@@ -96,7 +95,7 @@ and Desktop.
 ### Integration
 
 The [Gradle plugin](setup.md) comes with a convenient DSL to take care of many necessary configurations, e.g. it sets
-up the *Compose* compiler for *Molecule* and *Compose Multiplatform*. It configures KSP and integrates
+up the *Compose* compiler for presenters and *Compose Multiplatform*. It configures KSP and integrates
 *Metro* or *kotlin-inject-anvil* for each platform. It sets the Android namespace and artifact ID when the module
 structure is enabled.
 

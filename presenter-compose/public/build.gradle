@@ -11,6 +11,7 @@ dependencies {
     commonMainApi project(':common:public')
     commonMainApi project(':presenter:public')
     commonMainApi libs.androidx.annotations
+    commonMainImplementation libs.androidx.appstate.transform
     commonMainImplementation libs.compose.runtime.saveable
     commonMainImplementation libs.androidx.collection
     commonMainImplementation libs.androidx.lifecycle.runtime
