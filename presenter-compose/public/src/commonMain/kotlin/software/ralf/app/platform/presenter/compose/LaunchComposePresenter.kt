@@ -1,6 +1,8 @@
 package software.ralf.app.platform.presenter.compose
 
+import androidx.appstate.transform.RunnableTransformScope
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.MonotonicFrameClock
 import androidx.compose.runtime.ProvidableCompositionLocal
 import androidx.compose.runtime.RememberObserver
 import androidx.compose.runtime.SideEffect
@@ -9,15 +11,20 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.runtime.withCompositionLocal
 import app.cash.molecule.RecompositionMode
-import app.cash.molecule.launchMolecule
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.yield
 import software.ralf.app.platform.ExperimentalAppPlatform
 import software.ralf.app.platform.presenter.BaseModel
 import software.ralf.app.platform.presenter.Presenter
@@ -38,14 +45,56 @@ public fun <InputT : Any, ModelT : BaseModel> CoroutineScope.launchComposePresen
   recompositionMode: RecompositionMode,
 ): Presenter<ModelT> {
   check(isActive) { "Cannot launch a presenter in an inactive coroutine scope." }
-  return object : Presenter<ModelT> {
-    override val model: StateFlow<ModelT> =
-      launchMolecule(recompositionMode) {
-        withCompositionLocal(LocalRecompositionMode provides recompositionMode) {
-          val inputElement by input.collectAsState()
-          presenter.present(inputElement)
+  val scope =
+    when (recompositionMode) {
+      RecompositionMode.ContextClock -> {
+        checkNotNull(coroutineContext[MonotonicFrameClock]) {
+          "ContextClock requires a frame clock."
         }
+        this
       }
+      // Transform supplies an immediate clock only when no clock is inherited.
+      RecompositionMode.Immediate -> CoroutineScope(coroutineContext.minusKey(MonotonicFrameClock))
+    }
+
+  val transformScope = RunnableTransformScope()
+  // The synchronous overload requires run() to have started before the first composition.
+  scope.launch(start = CoroutineStart.UNDISPATCHED) {
+    transformScope.runWithSnapshotNotifications()
+  }
+  val models = transformScope.launchTransform {
+    val model =
+      withCompositionLocal(LocalRecompositionMode provides recompositionMode) {
+        val inputElement by input.collectAsState()
+        presenter.present(inputElement)
+      }
+    // Publish committed models without an extra asynchronous snapshotFlow collector.
+    val flow = remember { MutableStateFlow(model) }
+    SideEffect { flow.value = model }
+    flow
+  }
+  return object : Presenter<ModelT> {
+    override val model: StateFlow<ModelT> = models.value
+  }
+}
+
+// Transform alpha05 binds its process-wide snapshot observer to the first dispatcher. That
+// dispatcher can close or belong to an earlier runTest. Keep notifications local to each runner.
+private suspend fun RunnableTransformScope.runWithSnapshotNotifications() = coroutineScope {
+  val writes = Channel<Unit>(Channel.CONFLATED)
+  val observer = Snapshot.registerGlobalWriteObserver { writes.trySend(Unit) }
+  val notifier = launch {
+    for (write in writes) {
+      // An immediate dispatcher can resume inline while Compose holds the snapshot lock.
+      yield()
+      Snapshot.sendApplyNotifications()
+    }
+  }
+  try {
+    run()
+  } finally {
+    observer.dispose()
+    notifier.cancel()
   }
 }
 
@@ -76,8 +125,7 @@ public fun <InputT : Any, ModelT : BaseModel> ComposePresenterScope.launchCompos
   launchComposePresenter(presenter = presenter, input = MutableStateFlow(input))
 
 /**
- * Presents this [ComposePresenter] in a detached Molecule composition and returns the latest
- * [ModelT].
+ * Presents this [ComposePresenter] in a detached composition and returns the latest [ModelT].
  *
  * Calling [ComposePresenter.present] directly composes a child presenter inline with its parent.
  * That keeps the hierarchy simple, but every parent recomposition also invokes every inline child
@@ -158,9 +206,9 @@ private class DetachedObserver<InputT : Any, ModelT : BaseModel>(
 /**
  * Creates a scope that is linked to this parent scope but can also be canceled on its own.
  *
- * This lets the detached Molecule composition stop when [DetachedObserver] is forgotten or
- * abandoned. If the parent composition is canceled first, structured cancellation still cancels the
- * detached composition through the parent [Job].
+ * This lets the detached composition stop when [DetachedObserver] is forgotten or abandoned. If the
+ * parent composition is canceled first, structured cancellation still cancels the detached
+ * composition through the parent [Job].
  */
 private fun CoroutineScope.createChildScope(): CoroutineScope {
   return CoroutineScope(coroutineContext + Job(coroutineContext[Job]))

@@ -8,6 +8,7 @@
 
 - Upgrade the starter and list-detail blueprints to App Platform `0.2.6` and Kotlin `2.5.0`.
 - Upgrade KSP to `2.3.16`.
+- Run Compose presenters with AndroidX AppState Transform `1.0.0-alpha05`, which brings in Compose Runtime `1.14.0-alpha03`.
 
 ### Deprecated
 
